@@ -27,6 +27,9 @@
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
+  :root[data-contrast="high"] {
+    --grid: #6F8BA8; --muted: #34414E; --edge: #7C8DA0; --text: #0E1620; --ink-x: #0033A0;
+  }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --desk: #0F151D; --paper: #18212D; --grid: #2D3E53; --margin: #94444D;
@@ -41,6 +44,15 @@
     --hl: rgba(255, 214, 90, .2);
     color-scheme: dark;
   }
+  @media (prefers-color-scheme: dark) {
+    :root[data-contrast="high"]:not([data-theme="light"]) { --grid: #6A84A3; --muted: #D2DBE5; --edge: #6A7C92; --text: #FFFFFF; --ink-x: #A8C2FF; }
+  }
+  :root[data-contrast="high"][data-theme="dark"] { --grid: #6A84A3; --muted: #D2DBE5; --edge: #6A7C92; --text: #FFFFFF; --ink-x: #A8C2FF; }
+  :root[data-contrast="high"] *:focus-visible { outline-width: 3px !important; }
+  :root[data-contrast="high"] .lang-btn[aria-pressed="true"] { border-width: 2.5px; }
+  :root[data-contrast="high"] .card .back { border-width: 4px; outline: 2px solid #000; }
+  :root[data-contrast="high"] .card.matched .face { border-width: 6px; }
+  :root[data-contrast="high"] .card .face { border: 2px solid #000; }
   *, *::before, *::after { box-sizing: inherit; }
   [hidden] { display: none !important; }
   html { scroll-padding-top: env(safe-area-inset-top, 0px); }
@@ -139,6 +151,12 @@
   @keyframes matchpop { 50% { transform: rotateY(180deg) scale(1.08); } }
   .card:focus-visible { outline: 3px solid var(--ink-x); outline-offset: 3px; border-radius: 12%; }
   .score-note { font-size: .9rem; color: var(--muted); margin: .25rem 0 0; max-width: 38ch; }
+  .badge {
+    position: absolute; top: 5%; left: 5%; min-width: 1.5em; height: 1.5em; border-radius: 50%; padding: 0 .2em;
+    color: #fff; font: 700 clamp(.7rem, calc(var(--cw, 90px) * .2), 1rem)/1.5em var(--sans); text-align: center; box-shadow: 0 0 0 2px #fff;
+  }
+  :root[data-contrast="high"] .pl .chip { width: 1.4rem; height: 1.4rem; color: #fff; font: 700 .85rem/1.4rem var(--sans); text-align: center; }
+  :root[data-contrast="high"] .pl.cur { border-width: 3px; }
   .stats { font-size: .95rem; color: var(--muted); text-align: center; margin: 0; }
   .stats b { color: var(--text); font-family: var(--hand); font-size: 1.25rem; }
 
@@ -179,7 +197,10 @@
 </style>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
-  try { var th = localStorage.getItem("amoba-theme"); if (th === "light" || th === "dark") document.documentElement.setAttribute("data-theme", th); } catch (e) {}
+  try {
+    var th = localStorage.getItem("amoba-theme"); if (th === "light" || th === "dark") document.documentElement.setAttribute("data-theme", th);
+    if (localStorage.getItem("amoba-contrast") === "high") document.documentElement.setAttribute("data-contrast", "high");
+  } catch (e) {}
 </script>
 </head>
 <body>
@@ -196,6 +217,10 @@
         <button type="button" class="lang-btn theme-btn" data-theme-choice="light" data-i18n="themeLight"></button>
         <button type="button" class="lang-btn theme-btn" data-theme-choice="dark" data-i18n="themeDark"></button>
       </div>
+      <div class="lang" role="group" data-i18n-aria="contrastAria">
+        <button type="button" class="lang-btn contrast-btn" data-i18n="contrastBtn" aria-pressed="false"></button>
+      </div>
+    </div>
     </div>
     <h1 data-i18n="name"></h1>
     <p class="rules" data-i18n="rules"></p>
@@ -300,7 +325,7 @@
   // ---------- translations ----------
   const T = {
     en: {
-      name: "Pairs", title: "Pairs", allGames: "← All games",
+      name: "Pairs", title: "Pairs", allGames: "← All games", contrastAria: "Visibility", contrastBtn: "High-visibility mode",
       themeAria: "Appearance", themeAuto: "Auto", themeLight: "Light", themeDark: "Dark",
       rules: "All the cards lie face down. Turn over two at a time: if they match, you keep the pair and go again; if not, they’re turned back and it’s the next player’s turn. Remember where each card was! Whoever finds the most pairs wins.",
       settingsAria: "Game settings", boardAria: "Cards",
@@ -350,7 +375,7 @@
       symbolNames: { circle: "circle", square: "square", triangle: "triangle", diamond: "diamond", star: "star", heart: "heart", moon: "moon", sun: "sun", drop: "drop", plus: "plus", ring: "ring", hexagon: "hexagon", arrow: "arrow", bolt: "lightning", cloud: "cloud", spiral: "spiral", wave: "wave", flower: "flower" }
     },
     hu: {
-      name: "Memória", title: "Memória", allGames: "← Összes játék",
+      name: "Memória", title: "Memória", allGames: "← Összes játék", contrastAria: "Láthatóság", contrastBtn: "Színtévesztő mód",
       themeAria: "Megjelenés", themeAuto: "Auto", themeLight: "Világos", themeDark: "Sötét",
       rules: "Minden kártya képpel lefelé fekszik. Egyszerre kettőt fordíthatsz fel: ha egyformák, megtartod a párt, és újra jöhetsz; ha nem, visszafordulnak, és a következő játékos jön. Jegyezd meg, melyik kártya hol volt! Az nyer, aki a legtöbb párt találja meg.",
       settingsAria: "Beállítások", boardAria: "Kártyák",
@@ -401,6 +426,7 @@
     }
   };
   let LANG = "en";
+  const HC = () => document.documentElement.getAttribute("data-contrast") === "high";
   function t(k, ...a) {
     const v = (T[LANG] && k in T[LANG]) ? T[LANG][k] : T.en[k];
     return typeof v === "function" ? v(...a) : (v == null ? "" : v);
@@ -604,6 +630,12 @@
       c.classList.toggle("fade", !!(v && v.matched[i] && !(popPair && popPair.includes(i))));
       c.classList.toggle("pop", !!(popPair && popPair.includes(i)));
       if (v && v.matched[i]) c.style.setProperty("--oc", S.mode === "solo" ? "#2E9E5B" : PCOL[v.owner[i]]);
+      // high visibility: a found pair also shows the finder's number, not just their color
+      let badge = faceEl.querySelector(".badge");
+      if (HC() && v && v.matched[i] && S.mode !== "solo") {
+        if (!badge) { badge = document.createElement("span"); badge.className = "badge"; badge.setAttribute("aria-hidden", "true"); faceEl.appendChild(badge); }
+        badge.textContent = v.owner[i] + 1; badge.style.background = PCOL[v.owner[i]];
+      } else if (badge) badge.remove();
       c.disabled = !act || up;
       c.setAttribute("aria-label", !up ? t("cardHidden", i + 1) : v.matched[i] ? t("cardMatched", i + 1, faceName(theme, f)) : t("cardShown", i + 1, faceName(theme, f)));
     });
@@ -617,7 +649,7 @@
       return;
     }
     $("#stats").innerHTML = "";
-    el.innerHTML = v.scores.map((s, i) => `<span class="pl${!v.over && v.cur === i ? " cur" : ""}" style="--pc:${PCOL[i]}"><span class="chip" style="background:${PCOL[i]}"></span>${esc(playerName(i))} <b>${s}</b></span>`).join("");
+    el.innerHTML = v.scores.map((s, i) => `<span class="pl${!v.over && v.cur === i ? " cur" : ""}" style="--pc:${PCOL[i]}"><span class="chip" style="background:${PCOL[i]}">${HC() ? i + 1 : ""}</span>${esc(playerName(i))} <b>${s}</b></span>`).join("");
   }
 
   // ---------- turning cards ----------
@@ -1069,6 +1101,7 @@
   }
   window.addEventListener("hashchange", handleHash);
 
+  window.addEventListener("contrastchange", () => render());
   load();
   LANG = detectLang();
   if (!handleHash()) { if (S.mode === "online") enterOnline(); else newLocal(); }
@@ -1076,16 +1109,26 @@
 })();
 </script>
 <script>
-  // Appearance: follow the device (auto), or always light or dark. Shared by all the games on this site.
+  // Appearance and high-visibility mode: shared by all the games on this site.
   (function () {
     const root = document.documentElement;
     function current() { const v = root.getAttribute("data-theme"); return v === "light" || v === "dark" ? v : "auto"; }
-    function mark() { document.querySelectorAll(".theme-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === current()))); }
+    function mark() {
+      document.querySelectorAll(".theme-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === current())));
+      document.querySelectorAll(".contrast-btn").forEach(b => b.setAttribute("aria-pressed", String(root.getAttribute("data-contrast") === "high")));
+    }
     document.querySelectorAll(".theme-btn").forEach(b => b.addEventListener("click", () => {
       const v = b.dataset.themeChoice;
       if (v === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", v);
       try { if (v === "auto") localStorage.removeItem("amoba-theme"); else localStorage.setItem("amoba-theme", v); } catch (e) {}
       mark();
+    }));
+    document.querySelectorAll(".contrast-btn").forEach(b => b.addEventListener("click", () => {
+      const on = root.getAttribute("data-contrast") !== "high";
+      if (on) root.setAttribute("data-contrast", "high"); else root.removeAttribute("data-contrast");
+      try { if (on) localStorage.setItem("amoba-contrast", "high"); else localStorage.removeItem("amoba-contrast"); } catch (e) {}
+      mark();
+      window.dispatchEvent(new Event("contrastchange"));
     }));
     mark();
   })();
