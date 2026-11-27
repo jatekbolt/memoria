@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pairs</title>
+<meta name="description" content="Memória: találd meg a párokat. Pairs: a memory game with animals, plants, fruit, vehicles and symbols.">
+<meta property="og:title" content="Memória · Pairs">
+<meta property="og:description" content="Játsszunk memóriát! Koppints a csatlakozáshoz. · Let’s play Pairs! Tap to join.">
+<meta name="theme-color" content="#1E3F9C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Memória">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='6' y='14' width='40' height='72' rx='8' fill='%232C4A8F'/%3E%3Crect x='54' y='14' width='40' height='72' rx='8' fill='%23ffffff' stroke='%2322303F' stroke-width='3'/%3E%3Cpath d='M74 62C60 52 62 40 69 40C72 40 74 43 74 43C74 43 76 40 79 40C86 40 88 52 74 62Z' fill='%23C0392B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --desk: #E2E8EF; --paper: #F9FBFD; --grid: #B7CDE3; --margin: #E06D75;
+    --ink-x: #1E3F9C; --ink-o: #C0392B; --text: #22303F; --muted: #586676; --edge: #C9D4E0;
+    --hl: rgba(255, 220, 80, .55);
+    --hand: "Kalam", "Comic Sans MS", "Segoe Print", "Bradley Hand", cursive;
+    --sans: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color-scheme: light;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --desk: #0F151D; --paper: #18212D; --grid: #2D3E53; --margin: #94444D;
+      --ink-x: #86A9FF; --ink-o: #FF8576; --text: #E2E8F0; --muted: #9AA8B8; --edge: #2A3647;
+      --hl: rgba(255, 214, 90, .2);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --desk: #0F151D; --paper: #18212D; --grid: #2D3E53; --margin: #94444D;
+    --ink-x: #86A9FF; --ink-o: #FF8576; --text: #E2E8F0; --muted: #9AA8B8; --edge: #2A3647;
+    --hl: rgba(255, 214, 90, .2);
+    color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  [hidden] { display: none !important; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body { margin: 0; background: var(--desk); color: var(--text); font-family: var(--sans); font-size: 1rem; line-height: 1.5; }
+  .layout {
+    max-width: 1280px; margin: 0 auto; padding: 20px;
+    display: grid; gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "page" "controls";
+  }
+  @media (min-width: 960px) {
+    .layout {
+      grid-template-columns: minmax(270px, 310px) minmax(0, 1fr);
+      grid-template-areas: "intro page" "controls page";
+      grid-template-rows: auto 1fr;
+      align-items: start; padding: 32px; gap: 24px 34px;
+    }
+  }
+  .intro { grid-area: intro; }
+  .home { display: inline-block; margin: 0 0 .7rem; font-size: .9rem; color: var(--ink-x); text-underline-offset: 3px; }
+  .home:focus-visible { outline: 2px solid var(--ink-x); outline-offset: 2px; border-radius: 4px; }
+  .pills { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; margin: 0 0 .9rem; }
+  .lang { display: flex; gap: .35rem; margin: 0; }
+  .lang-btn {
+    font: .85rem var(--sans); padding: .25rem .7rem; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid var(--edge); background: var(--paper); color: var(--muted);
+  }
+  .lang-btn[aria-pressed="true"] { border-color: var(--ink-x); color: var(--ink-x); font-weight: 700; }
+  h1 {
+    font-family: var(--hand); font-weight: 700;
+    font-size: clamp(2.6rem, 7vw, 3.6rem); line-height: 1;
+    color: var(--ink-x); margin: 0 0 .35rem;
+    transform: rotate(-2deg); transform-origin: left center;
+  }
+  .rules { margin: 0 0 1.1rem; color: var(--muted); max-width: 38ch; }
+  .status { font-family: var(--hand); font-size: 1.4rem; line-height: 1.3; min-height: 2.6em; margin: 0 0 .4rem; }
+  .log { list-style: none; margin: 0 0 .8rem; padding: 0; font-size: .95rem; min-height: 1.5em; }
+  .log li { color: var(--muted); }
+  .log li:first-child { color: var(--text); font-weight: 700; }
+  .log .r-h, .log .r-s { color: var(--ink-o); }
+  .score { display: flex; align-items: flex-end; gap: .9rem; font-family: var(--hand); }
+  .score .side { display: grid; justify-items: center; line-height: 1.1; min-width: 4.5rem; }
+  .score .num { font-size: 2.4rem; font-weight: 700; }
+  .score small { font-family: var(--sans); font-size: .85rem; color: var(--muted); max-width: 9rem; text-align: center; overflow-wrap: anywhere; }
+  .score .colon { font-size: 2.2rem; padding-bottom: 1.35rem; color: var(--muted); }
+  .dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .35rem; background: var(--muted); vertical-align: middle; }
+  .dot.on { background: #2E9E5B; }
+
+  /* ---------- the notebook page with the cards ---------- */
+  .page {
+    grid-area: page; position: relative;
+    background: var(--paper); border: 1px solid var(--edge);
+    border-radius: 4px 14px 14px 4px;
+    padding: 22px 22px 24px 50px; min-width: 0;
+    display: grid; gap: 16px; justify-items: center;
+  }
+  .page::before { content: ""; position: absolute; top: 0; bottom: 0; left: 28px; width: 2px; background: var(--margin); opacity: .75; }
+  @media (max-width: 820px) {
+    .page { padding: 14px 10px 16px 28px; }
+    .page::before { left: 16px; }
+    .layout { padding: 14px; gap: 16px; }
+  }
+  .players { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+  .pl {
+    display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .75rem .3rem .45rem;
+    border: 2px solid var(--edge); border-radius: 999px; background: var(--paper); font-size: .95rem;
+  }
+  .pl .chip { width: .9rem; height: .9rem; border-radius: 50%; }
+  .pl b { font-family: var(--hand); font-size: 1.3rem; line-height: 1; }
+  .pl.cur { border-color: var(--pc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc) 30%, transparent); }
+  .board { display: grid; gap: clamp(6px, 1.2vw, 12px); width: 100%; max-width: var(--bw, 640px); }
+  .card {
+    position: relative; aspect-ratio: 1; padding: 0; border: 0; background: transparent; cursor: pointer; perspective: 700px;
+  }
+  .card:disabled { cursor: default; }
+  .card .in { position: absolute; inset: 0; transition: transform .38s ease; transform-style: preserve-3d; }
+  .card.up .in { transform: rotateY(180deg); }
+  .card.still .in { transition: none; }
+  .card .face, .card .back {
+    position: absolute; inset: 0; border-radius: 12%; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    display: grid; place-items: center; box-shadow: 0 3px 6px rgba(0,0,0,.18), 0 1px 1px rgba(0,0,0,.12);
+  }
+  .card .back {
+    background-color: var(--tb, #2C4A8F);
+    background-image: radial-gradient(rgba(255,255,255,.22) 1.6px, transparent 1.8px), radial-gradient(rgba(255,255,255,.12) 1.6px, transparent 1.8px);
+    background-size: 14px 14px; background-position: 0 0, 7px 7px;
+    border: 3px solid #fff; outline: 1px solid rgba(0,0,0,.12);
+  }
+  .card .back::after { content: ""; position: absolute; inset: 14%; border: 2px solid rgba(255,255,255,.45); border-radius: 10%; }
+  .card .face { transform: rotateY(180deg); background: #FFFDF8; border: 1px solid #D8D2C4; color: #22303F; }
+  .card .face .emo { font-size: calc(var(--cw, 90px) * .56); line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif; }
+  .card .face svg { width: 66%; height: 66%; }
+  .card.matched .face { border: 3px solid var(--oc, #2E9E5B); }
+  .card.matched.fade .face { background: color-mix(in srgb, var(--oc, #2E9E5B) 14%, #FFFDF8); }
+  .card.pop .face { animation: matchpop .45s ease .2s; }
+  @keyframes matchpop { 50% { transform: rotateY(180deg) scale(1.08); } }
+  .card:focus-visible { outline: 3px solid var(--ink-x); outline-offset: 3px; border-radius: 12%; }
+  .score-note { font-size: .9rem; color: var(--muted); margin: .25rem 0 0; max-width: 38ch; }
+  .stats { font-size: .95rem; color: var(--muted); text-align: center; margin: 0; }
+  .stats b { color: var(--text); font-family: var(--hand); font-size: 1.25rem; }
+
+  /* ---------- settings ---------- */
+  .controls { grid-area: controls; display: grid; gap: 1rem; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  fieldset[disabled] { opacity: .45; }
+  legend, .label { display: block; font-weight: 700; padding: 0; margin-bottom: .35rem; font-size: .95rem; }
+  .options { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .opt { position: relative; }
+  .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .opt span {
+    display: inline-block; padding: .4rem .75rem;
+    border: 1.5px solid var(--edge); border-radius: 8px;
+    background: var(--paper); font-size: .95rem; cursor: pointer;
+  }
+  .opt input:checked + span { border-color: var(--ink-x); color: var(--ink-x); font-weight: 700; box-shadow: inset 0 -3px 0 var(--ink-x); }
+  .opt input:focus-visible + span { outline: 2px solid var(--ink-x); outline-offset: 2px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .btn {
+    font: 700 1rem var(--sans); padding: .6rem 1rem; border-radius: 8px;
+    border: 2px solid var(--text); background: transparent; color: var(--text); cursor: pointer;
+  }
+  .btn.primary { background: var(--ink-x); border-color: var(--ink-x); color: var(--paper); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn:focus-visible, .field:focus-visible, .lang-btn:focus-visible { outline: 2px solid var(--ink-x); outline-offset: 2px; }
+  .note { font-size: .85rem; color: var(--muted); margin: 0; }
+  .panel { display: grid; gap: .9rem; padding: 1rem; border: 1.5px dashed var(--edge); border-radius: 10px; }
+  .stack-v { display: grid; gap: .9rem; }
+  .row-f { display: flex; gap: .5rem; }
+  .row-f .field { flex: 1; min-width: 0; }
+  .field {
+    font: 1rem var(--sans); color: var(--text); width: 100%;
+    background: var(--paper); border: 1.5px solid var(--edge); border-radius: 8px; padding: .55rem .7rem;
+  }
+  .panel-msg { font-size: .9rem; margin: 0; min-height: 1.2em; }
+  @media (prefers-reduced-motion: reduce) { .card .in { transition: none; } .card.pop .face { animation: none; } }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+  try { var th = localStorage.getItem("amoba-theme"); if (th === "light" || th === "dark") document.documentElement.setAttribute("data-theme", th); } catch (e) {}
+</script>
+</head>
+<body>
+<main class="layout">
+  <header class="intro">
+    <a class="home" href="/" data-i18n="allGames"></a>
+    <div class="pills">
+      <div class="lang" role="group" aria-label="Language / Nyelv">
+        <button type="button" class="lang-btn" data-lang="hu" lang="hu">Magyar</button>
+        <button type="button" class="lang-btn" data-lang="en" lang="en">English</button>
+      </div>
+      <div class="lang" role="group" data-i18n-aria="themeAria">
+        <button type="button" class="lang-btn theme-btn" data-theme-choice="auto" data-i18n="themeAuto"></button>
+        <button type="button" class="lang-btn theme-btn" data-theme-choice="light" data-i18n="themeLight"></button>
+        <button type="button" class="lang-btn theme-btn" data-theme-choice="dark" data-i18n="themeDark"></button>
+      </div>
+    </div>
+    <h1 data-i18n="name"></h1>
+    <p class="rules" data-i18n="rules"></p>
+    <p class="status" id="status" aria-live="polite"></p>
+    
+    <p class="score-note" id="introStats"></p>
+  </header>
+
+  <section class="page" id="page">
+    <div class="players" id="players" aria-live="polite"></div>
+    <div class="board" id="board" role="grid" data-i18n-aria="boardAria"></div>
+    <p class="stats" id="stats"></p>
+    <button class="btn primary" id="againBtn" type="button" data-i18n="nextRound" hidden></button>
+  </section>
+
+  <section class="controls" data-i18n-aria="settingsAria">
+    <fieldset>
+      <legend data-i18n="legendMode"></legend>
+      <div class="options">
+        <label class="opt"><input type="radio" name="mode" value="solo"><span data-i18n="optSolo"></span></label>
+        <label class="opt"><input type="radio" name="mode" value="ai"><span data-i18n="optAi"></span></label>
+        <label class="opt"><input type="radio" name="mode" value="local"><span data-i18n="optLocal"></span></label>
+        <label class="opt"><input type="radio" name="mode" value="online"><span data-i18n="optOnline"></span></label>
+      </div>
+    </fieldset>
+
+    <div class="panel" id="onlinePanel" hidden>
+      <div>
+        <label class="label" for="myName" data-i18n="yourName"></label>
+        <input class="field" id="myName" maxlength="24" autocomplete="nickname" data-i18n-ph="namePh">
+      </div>
+      <div id="lobby" class="stack-v">
+        <p class="note" data-i18n="lobbyNote"></p>
+        <button class="btn primary" id="inviteBtn" type="button" data-i18n="inviteBtn"></button>
+      </div>
+      <div id="ingame" class="stack-v" hidden>
+        <div id="inviteBox">
+          <label class="label" for="inviteLink" data-i18n="inviteLink"></label>
+          <div class="row-f">
+            <input class="field" id="inviteLink" readonly>
+            <button class="btn primary" id="shareBtn" type="button" data-i18n="share"></button>
+          </div>
+        </div>
+        <p class="note" id="connLine"></p>
+        <div class="buttons"><button class="btn" id="leaveBtn" type="button"></button></div>
+      </div>
+      <p class="panel-msg" id="onNote" aria-live="polite"></p>
+    </div>
+
+    <fieldset id="themeSet">
+      <legend data-i18n="legendTheme"></legend>
+      <div class="options">
+        <label class="opt"><input type="radio" name="theme" value="animals"><span data-i18n="thAnimals"></span></label>
+        <label class="opt"><input type="radio" name="theme" value="plants"><span data-i18n="thPlants"></span></label>
+        <label class="opt"><input type="radio" name="theme" value="fruit"><span data-i18n="thFruit"></span></label>
+        <label class="opt"><input type="radio" name="theme" value="vehicles"><span data-i18n="thVehicles"></span></label>
+        <label class="opt"><input type="radio" name="theme" value="symbols"><span data-i18n="thSymbols"></span></label>
+      </div>
+    </fieldset>
+    <fieldset id="sizeSet">
+      <legend data-i18n="legendSize"></legend>
+      <div class="options">
+        <label class="opt"><input type="radio" name="size" value="12"><span>12</span></label>
+        <label class="opt"><input type="radio" name="size" value="16"><span>16</span></label>
+        <label class="opt"><input type="radio" name="size" value="24"><span>24</span></label>
+        <label class="opt"><input type="radio" name="size" value="36"><span>36</span></label>
+      </div>
+    </fieldset>
+    <fieldset id="countSet">
+      <legend data-i18n="legendCount"></legend>
+      <div class="options">
+        <label class="opt"><input type="radio" name="count" value="2"><span>2</span></label>
+        <label class="opt"><input type="radio" name="count" value="3"><span>3</span></label>
+        <label class="opt"><input type="radio" name="count" value="4"><span>4</span></label>
+      </div>
+    </fieldset>
+    <fieldset id="levelSet">
+      <legend data-i18n="legendLevel"></legend>
+      <div class="options">
+        <label class="opt"><input type="radio" name="level" value="easy"><span data-i18n="lvEasy"></span></label>
+        <label class="opt"><input type="radio" name="level" value="normal"><span data-i18n="lvNormal"></span></label>
+        <label class="opt"><input type="radio" name="level" value="hard"><span data-i18n="lvHard"></span></label>
+      </div>
+    </fieldset>
+    <div class="buttons">
+      <button class="btn" id="newBtn" type="button" data-i18n="newGame"></button>
+      <button class="btn" id="resetBtn" type="button" data-i18n="reset"></button>
+    </div>
+    <p class="note" id="settingsNote"></p>
+  </section>
+</main>
+<script>
+(function () {
+  const K = { settings: "memoria-v1", host: "memoria-host-v1", join: "memoria-join-v1",
+              name: "amoba-name", token: "amoba-token", lang: "amoba-lang" };
+  const CODE_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";
+  const PEER_PREFIX = "memoria-5iar-";
+  const IS_WEB = location.protocol === "https:" || location.protocol === "http:";
+  const PCOL = ["#1E3F9C", "#C0392B", "#2E8B57", "#D9822B"];
+  const BACKS = { animals: "#2E7D4F", plants: "#5B8C2A", fruit: "#B83B3B", vehicles: "#2C4A8F", symbols: "#6A3D9A" };
+
+  // ---------- translations ----------
+  const T = {
+    en: {
+      name: "Pairs", title: "Pairs", allGames: "← All games",
+      themeAria: "Appearance", themeAuto: "Auto", themeLight: "Light", themeDark: "Dark",
+      rules: "All the cards lie face down. Turn over two at a time: if they match, you keep the pair and go again; if not, they’re turned back and it’s the next player’s turn. Remember where each card was! Whoever finds the most pairs wins.",
+      settingsAria: "Game settings", boardAria: "Cards",
+      legendMode: "Play", optSolo: "On my own", optAi: "Against the computer", optLocal: "Together on this device", optOnline: "Someone online",
+      legendTheme: "Cards", thAnimals: "Animals", thPlants: "Plants", thFruit: "Fruit and vegetables", thVehicles: "Vehicles", thSymbols: "Symbols",
+      legendSize: "Number of cards", legendCount: "Number of players",
+      legendLevel: "Computer’s memory", lvEasy: "Forgetful", lvNormal: "Good", lvHard: "Perfect",
+      newGame: "New game", reset: "Reset score", nextRound: "New game",
+      cardHidden: (i) => `Card ${i}: face down`, cardShown: (i, f) => `Card ${i}: ${f}`, cardMatched: (i, f) => `Card ${i}: ${f}, pair found`,
+      you: "You", computer: "Computer", them: "Them", player: n => `Player ${n}`,
+      pairsN: n => `${n} pair${n === 1 ? "" : "s"}`,
+      soloStats: (p, all, m, tm) => `Pairs: <b>${p}</b> of ${all} · Moves: <b>${m}</b> · Time: <b>${tm}</b>`,
+      bestLine: (m, tm) => `Your best with this many cards: ${m} moves (${tm}).`,
+      aiStats: (y, c, d) => `Games won: you ${y}, computer ${c}${d ? `, draws ${d}` : ""}.`,
+      onlineStats: (y, o, n, d) => `Games won: you ${y}, ${n} ${o}${d ? `, draws ${d}` : ""}.`,
+      soloStart: "Turn over two cards to find a pair.", soloGo: "Find the matching card!",
+      yourTurn: "Your turn: turn over two cards.", yourSecond: "Now find its pair!", pair: "A pair! Go again.", noPair: "Not a pair.",
+      pTurn: n => `${n}’s turn: turn over two cards.`, pSecond: n => `${n}: now find its pair!`, pPair: n => `A pair for ${n}! Go again.`,
+      aiTurn: "The computer is choosing…", aiPair: "The computer found a pair and goes again…",
+      theirTurn: o => `${o} is choosing…`, sending: "Sending…",
+      soloOver: (m, tm, rec) => `All pairs found in ${m} moves (${tm})!${rec ? " That’s a new record!" : ""}`,
+      youWin: n => `You win with ${n} pair${n === 1 ? "" : "s"}!`, compWins: n => `The computer wins with ${n} pair${n === 1 ? "" : "s"}.`, pWins: (w, n) => `${w} wins with ${n} pair${n === 1 ? "" : "s"}!`,
+      oppWins: (o, n) => `${o} wins with ${n} pair${n === 1 ? "" : "s"}.`, tie: n => `It’s a tie, with ${n} pair${n === 1 ? "" : "s"} each.`,
+      noteSolo: "Play on your own and try to find every pair in as few moves as you can.",
+      noteAi: "You and the computer take turns starting. The computer only remembers cards it has seen.",
+      noteLocal: "Pass the device around. Whoever finds a pair goes again.",
+      noteOnline: "The cards and the number of them apply to the next game you start. The host’s device keeps the deck hidden, so nobody can peek.",
+      yourName: "Your name", namePh: "So the other player knows it’s you",
+      lobbyNote: "You get a link to send. When the other person opens it, you’re playing.",
+      inviteBtn: "Invite someone", inviteLink: "Invite link", share: "Share", endGame: "End game", leaveGame: "Leave game",
+      opp: "the other player", oppCap: "The other player",
+      onNone: "Invite someone with a link and play together live.", connecting: "Connecting…",
+      sendInvite: "Send the invite link. The game starts when they open it.", full: "This game is full.",
+      connectingGame: "Connecting to the game…", reconnecting: "Reconnecting…",
+      oppOffline: o => `${o} is offline. They can reopen the link to carry on.`,
+      connectedTo: n => `Connected to ${n}`, notConnected: "Not connected right now",
+      noLib: "The connection library didn’t load. Check your internet connection and reload the page.",
+      badBrowser: "This browser can’t make direct connections. Try an up-to-date Chrome, Firefox, Safari or Edge.",
+      noService: "Can’t reach the connection service right now. Retrying…",
+      notWeb: "Invite links work once the game is on a website, such as GitHub Pages. Until then, use the other modes.",
+      reopening: "Reopening your game. After a reload this can take up to a minute…",
+      waitHost: "Waiting for the other player to open the game…", lost: "Connection lost. Reconnecting…",
+      fullNote: "This game already has two players. Ask for a new invite link.",
+      bye: "The other player ended the game. Ask them for a new invite link to play again.",
+      copied: "Copied. Paste it into a message.", copyBlocked: "Copying was blocked. The text is selected, so copy it yourself.",
+      shareInvite: "Let’s play Pairs! Tap to join my game:",
+      symbolNames: { circle: "circle", square: "square", triangle: "triangle", diamond: "diamond", star: "star", heart: "heart", moon: "moon", sun: "sun", drop: "drop", plus: "plus", ring: "ring", hexagon: "hexagon", arrow: "arrow", bolt: "lightning", cloud: "cloud", spiral: "spiral", wave: "wave", flower: "flower" }
+    },
+    hu: {
+      name: "Memória", title: "Memória", allGames: "← Összes játék",
+      themeAria: "Megjelenés", themeAuto: "Auto", themeLight: "Világos", themeDark: "Sötét",
+      rules: "Minden kártya képpel lefelé fekszik. Egyszerre kettőt fordíthatsz fel: ha egyformák, megtartod a párt, és újra jöhetsz; ha nem, visszafordulnak, és a következő játékos jön. Jegyezd meg, melyik kártya hol volt! Az nyer, aki a legtöbb párt találja meg.",
+      settingsAria: "Beállítások", boardAria: "Kártyák",
+      legendMode: "Játékmód", optSolo: "Egyedül", optAi: "A gép ellen", optLocal: "Együtt egy eszközön", optOnline: "Valaki online",
+      legendTheme: "Kártyák", thAnimals: "Állatok", thPlants: "Növények", thFruit: "Gyümölcsök és zöldségek", thVehicles: "Járművek", thSymbols: "Jelek",
+      legendSize: "Kártyák száma", legendCount: "Játékosok száma",
+      legendLevel: "A gép memóriája", lvEasy: "Feledékeny", lvNormal: "Jó", lvHard: "Tökéletes",
+      newGame: "Új játék", reset: "Eredmény nullázása", nextRound: "Új játék",
+      cardHidden: (i) => `${i}. kártya: lefordítva`, cardShown: (i, f) => `${i}. kártya: ${f}`, cardMatched: (i, f) => `${i}. kártya: ${f}, megtalált pár`,
+      you: "Te", computer: "Gép", them: "Ellenfél", player: n => `${n}. játékos`,
+      pairsN: n => `${n} pár`,
+      soloStats: (p, all, m, tm) => `Párok: <b>${p}</b> / ${all} · Lépések: <b>${m}</b> · Idő: <b>${tm}</b>`,
+      bestLine: (m, tm) => `Eddigi legjobb ennyi kártyával: ${m} lépés (${tm}).`,
+      aiStats: (y, c, d) => `Megnyert játékok: te ${y}, a gép ${c}${d ? `, döntetlen ${d}` : ""}.`,
+      onlineStats: (y, o, n, d) => `Megnyert játékok: te ${y}, ${n} ${o}${d ? `, döntetlen ${d}` : ""}.`,
+      soloStart: "Fordíts fel két kártyát, és keresd a párokat.", soloGo: "Keresd meg a párját!",
+      yourTurn: "Te jössz: fordíts fel két kártyát.", yourSecond: "Most keresd meg a párját!", pair: "Pár! Jöhetsz újra.", noPair: "Nem pár.",
+      pTurn: n => `${n} jön: fordíts fel két kártyát.`, pSecond: n => `${n}: most keresd meg a párját!`, pPair: n => `Pár! ${n} jöhet újra.`,
+      aiTurn: "A gép választ…", aiPair: "A gép párt talált, és újra jön…",
+      theirTurn: o => `${o} választ…`, sending: "Küldés…",
+      soloOver: (m, tm, rec) => `Minden pár megvan, ${m} lépésből (${tm})!${rec ? " Ez új csúcs!" : ""}`,
+      youWin: n => `Nyertél, ${n} párral!`, compWins: n => `A gép nyert, ${n} párral.`, pWins: (w, n) => `${w} nyert, ${n} párral!`,
+      oppWins: (o, n) => `${o} nyert, ${n} párral.`, tie: n => `Döntetlen, mindenkinek ${n} pár.`,
+      noteSolo: "Játssz egyedül, és próbáld minél kevesebb lépésből megtalálni az összes párt.",
+      noteAi: "Felváltva kezdtek a géppel. A gép csak azokra a kártyákra emlékszik, amelyeket már látott.",
+      noteLocal: "Adjátok körbe az eszközt. Aki párt talál, újra jöhet.",
+      noteOnline: "A kártyák témája és száma a következő játékra vonatkozik. A paklit a meghívó eszköze rejtve tartja, így senki sem leshet.",
+      yourName: "A neved", namePh: "Hogy a másik játékos tudja, ki vagy",
+      lobbyNote: "Kapsz egy linket, amit elküldhetsz. Amint a másik megnyitja, már játszhattok is.",
+      inviteBtn: "Meghívás", inviteLink: "Meghívó link", share: "Megosztás", endGame: "Játék vége", leaveGame: "Kilépés",
+      opp: "a másik játékos", oppCap: "A másik játékos",
+      onNone: "Hívj meg valakit egy linkkel, és játsszatok élőben.", connecting: "Kapcsolódás…",
+      sendInvite: "Küldd el a meghívó linket. A játék akkor indul, amikor megnyitja.", full: "Ez a játék már betelt.",
+      connectingGame: "Csatlakozás a játékhoz…", reconnecting: "Újracsatlakozás…",
+      oppOffline: o => `${o} most nincs csatlakozva. Ha újra megnyitja a linket, folytathatjátok.`,
+      connectedTo: n => `Csatlakozva: ${n}`, notConnected: "Most nincs kapcsolat",
+      noLib: "Nem töltődött be a kapcsolódáshoz szükséges program. Ellenőrizd az internetkapcsolatot, és töltsd újra az oldalt.",
+      badBrowser: "Ez a böngésző nem tud közvetlen kapcsolatot létesíteni. Próbáld egy friss Chrome, Firefox, Safari vagy Edge böngészővel.",
+      noService: "A kapcsolódási szolgáltatás most nem érhető el. Újrapróbálom…",
+      notWeb: "A meghívó linkek akkor működnek, ha a játék fent van egy weboldalon, például a GitHub Pagesen. Addig használd a többi módot.",
+      reopening: "A játékod újranyitása… Újratöltés után ez akár egy percig is tarthat.",
+      waitHost: "Várjuk, hogy a másik játékos megnyissa a játékot…", lost: "Megszakadt a kapcsolat. Újracsatlakozás…",
+      fullNote: "Ebben a játékban már ketten játszanak. Kérj új meghívó linket.",
+      bye: "A másik játékos befejezte a játékot. Ha újra játszanátok, kérj tőle új meghívó linket.",
+      copied: "Kimásolva. Illeszd be egy üzenetbe.", copyBlocked: "A másolás nem sikerült. A szöveg ki van jelölve, másold ki kézzel.",
+      shareInvite: "Játsszunk memóriát! Koppints a linkre, és csatlakozz:",
+      symbolNames: { circle: "kör", square: "négyzet", triangle: "háromszög", diamond: "rombusz", star: "csillag", heart: "szív", moon: "hold", sun: "nap", drop: "csepp", plus: "plusz", ring: "gyűrű", hexagon: "hatszög", arrow: "nyíl", bolt: "villám", cloud: "felhő", spiral: "csiga", wave: "hullám", flower: "virág" }
+    }
+  };
+  let LANG = "en";
+  function t(k, ...a) {
+    const v = (T[LANG] && k in T[LANG]) ? T[LANG][k] : T.en[k];
+    return typeof v === "function" ? v(...a) : (v == null ? "" : v);
+  }
+
+  // ---------- cards ----------
+  const THEMES = {
+    animals: ["🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮", "🐷", "🐸", "🐵", "🐔", "🐧", "🦉", "🦆", "🐢", "🐙", "🦋", "🐞", "🐝"],
+    plants: ["🌻", "🌷", "🌹", "🌺", "🌸", "🌼", "💐", "🥀", "🌵", "🌴", "🌲", "🌳", "🎄", "🍀", "🌿", "🌾", "🍁", "🍂", "🌱", "🌰"],
+    fruit: ["🍎", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", "🍒", "🍑", "🥝", "🍍", "🥥", "🍅", "🥕", "🌽", "🥦", "🍆", "🥔", "🥑"],
+    vehicles: ["🚗", "🚕", "🚌", "🚑", "🚒", "🚓", "🚜", "🚲", "🛴", "🛵", "🚂", "🚀", "🚁", "⛵", "🚢", "🚚", "🚃", "🚤", "🛶", "🚎"],
+    symbols: ["circle", "square", "triangle", "diamond", "star", "heart", "moon", "sun", "drop", "plus", "ring", "hexagon", "arrow", "bolt", "cloud", "spiral", "wave", "flower"]
+  };
+  const SIZES = [12, 16, 24, 36];
+  function shuffled(a, rnd) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function newGame(n, cards, theme, start, rnd) {
+    const pairs = cards / 2, faces = shuffled(THEMES[theme].map((_, i) => i), rnd).slice(0, pairs);
+    const deck = shuffled(faces.concat(faces), rnd);
+    return { deck, theme, n, matched: deck.map(() => false), owner: deck.map(() => -1), up: [], cur: start || 0, start: start || 0,
+             scores: new Array(n).fill(0), moves: 0, hiding: false, over: false, seq: 0, lastMatch: null };
+  }
+  // Turn a card over. Returns "", "first", "match" or "miss".
+  function flip(g, i) {
+    if (g.over || g.hiding || i < 0 || i >= g.deck.length || g.matched[i] || g.up.includes(i) || g.up.length >= 2) return "";
+    g.up.push(i);
+    if (g.up.length === 1) return "first";
+    g.moves++;
+    const [a, b] = g.up;
+    if (g.deck[a] === g.deck[b]) {
+      g.matched[a] = g.matched[b] = true; g.owner[a] = g.owner[b] = g.cur;
+      g.scores[g.cur]++; g.up = []; g.lastMatch = [a, b];
+      if (g.matched.every(Boolean)) g.over = true;
+      return "match";
+    }
+    g.hiding = true;
+    return "miss";
+  }
+  function endMiss(g) { if (!g.hiding) return; g.up = []; g.hiding = false; g.cur = (g.cur + 1) % g.n; }
+  // What everyone may see: only the faces of cards that are face up or already matched.
+  function publicView(g) {
+    return { faces: g.deck.map((f, i) => (g.matched[i] || g.up.includes(i) ? f : null)), theme: g.theme, n: g.n,
+             matched: g.matched.slice(), owner: g.owner.slice(), up: g.up.slice(), cur: g.cur, start: g.start,
+             scores: g.scores.slice(), moves: g.moves, hiding: g.hiding, over: g.over, seq: g.seq, lastMatch: g.lastMatch };
+  }
+  function leaders(v) { const best = Math.max(...v.scores); return v.scores.map((s, i) => i).filter(i => v.scores[i] === best); }
+
+  // ---------- computer player ----------
+  // The computer only knows cards it has seen, and may forget some of them depending on its level.
+  const RECALL = { easy: .35, normal: .7, hard: 1 };
+  function aiNote(mem, v, level) {
+    v.faces.forEach((f, i) => { if (f != null && !v.matched[i] && Math.random() < RECALL[level]) mem.set(i, f); });
+    v.matched.forEach((m, i) => { if (m) mem.delete(i); });
+  }
+  function aiChoose(mem, v, rnd) {
+    const open = v.matched.map((m, i) => (!m && !v.up.includes(i) ? i : -1)).filter(i => i >= 0);
+    const unseen = open.filter(i => !mem.has(i));
+    const pickRandom = a => a[rnd(a.length)];
+    if (v.up.length === 1) {
+      const first = v.up[0], f = v.faces[first];
+      for (const [i, face] of mem) if (i !== first && face === f && open.includes(i)) return i;
+      return pickRandom(unseen.length ? unseen : open);
+    }
+    const seen = new Map();
+    for (const [i, face] of mem) {
+      if (!open.includes(i)) continue;
+      if (seen.has(face)) return seen.get(face);
+      seen.set(face, i);
+    }
+    return pickRandom(unseen.length ? unseen : open);
+  }
+
+  // ---------- state ----------
+  const S = { mode: "solo", theme: "animals", size: 16, count: 2, level: "normal", startMe: true,
+              stats: { best: {}, ai: { you: 0, comp: 0, d: 0 } } };
+  let L = null, mem = new Map();
+  const NET = { role: null, code: null, peer: null, conn: null, pendingConn: null, connected: false, ready: false,
+                lastSeen: 0, boundToken: null, everJoined: false, full: false, pending: false, g: null, oppName: "", retry: null };
+  let aiTimer = null, hideTimer = null, clock = null, t0 = 0, elapsed = 0, flash = "", newRecord = false, popPair = null;
+
+  const $ = s => document.querySelector(s);
+  const statusEl = $("#status"), onNote = $("#onNote"), boardEl = $("#board");
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  function setNote(el, key, ...args) { el._note = { key, args }; el.textContent = key ? t(key, ...args) : ""; }
+  const noteKey = el => (el._note ? el._note.key : "");
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
+  const cleanName = v => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, 24) : "");
+  const myName = () => cleanName($("#myName").value);
+  const baseUrl = () => location.href.split("#")[0];
+  function randInt(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+  function randomCode(n) { return Array.from({ length: n }, () => CODE_CHARS[randInt(CODE_CHARS.length)]).join(""); }
+  function myToken() { let tk = lsGet(K.token); if (!tk) { tk = randomCode(16); lsSet(K.token, tk); } return tk; }
+  function setHash(name) {
+    try {
+      if (name) history.replaceState(null, "", "#" + name);
+      else if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      const s = JSON.parse(lsGet(K.settings) || "null");
+      if (s) {
+        if (["solo", "ai", "local", "online"].includes(s.mode)) S.mode = s.mode;
+        if (THEMES[s.theme]) S.theme = s.theme;
+        if (SIZES.includes(s.size)) S.size = s.size;
+        if ([2, 3, 4].includes(s.count)) S.count = s.count;
+        if (["easy", "normal", "hard"].includes(s.level)) S.level = s.level;
+        if (typeof s.startMe === "boolean") S.startMe = s.startMe;
+        if (s.stats) {
+          const a = s.stats.ai || {}, best = {};
+          if (s.stats.best && typeof s.stats.best === "object") for (const k of SIZES) { const b = s.stats.best[k]; if (b && b.m > 0) best[k] = { m: b.m | 0, s: b.s | 0 }; }
+          S.stats = { best, ai: { you: +a.you || 0, comp: +a.comp || 0, d: +a.d || 0 } };
+        }
+      }
+    } catch (e) {}
+    $("#myName").value = cleanName(lsGet(K.name) || "");
+  }
+  const save = () => lsSet(K.settings, JSON.stringify({ mode: S.mode, theme: S.theme, size: S.size, count: S.count, level: S.level, startMe: S.startMe, stats: S.stats }));
+  const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+  // What this screen shows: always only the public view, so even the host can’t see hidden cards.
+  function view() {
+    if (S.mode === "online") return NET.g ? NET.g.V : null;
+    return L ? publicView(L) : null;
+  }
+  const myIdx = () => (NET.role === "guest" ? 1 : 0);
+  function canAct() {
+    const v = view();
+    if (!v || v.over || v.hiding) return false;
+    if (S.mode === "solo" || S.mode === "local") return true;
+    if (S.mode === "ai") return v.cur === 0 && !aiTimer;
+    return !!NET.g && NET.connected && !NET.pending && v.cur === myIdx();
+  }
+  function playerName(i) {
+    if (S.mode === "solo") return t("you");
+    if (S.mode === "ai") return i === 0 ? t("you") : t("computer");
+    if (S.mode === "local") return t("player", i + 1);
+    return i === myIdx() ? t("you") : (NET.oppName || t("them"));
+  }
+
+  // ---------- drawing ----------
+  const SYM = {
+    circle: '<circle cx="50" cy="50" r="38" fill="#E04848"/>',
+    square: '<rect x="14" y="14" width="72" height="72" rx="8" fill="#2F6FD6"/>',
+    triangle: '<path d="M50 10L92 86H8Z" fill="#2E9E5B" stroke="#2E9E5B" stroke-width="6" stroke-linejoin="round"/>',
+    diamond: '<path d="M50 6L90 50L50 94L10 50Z" fill="#E8A21B"/>',
+    star: '<path d="M50 6l12.4 27.6 30 3.3-22.4 20.3 6.3 29.6L50 71.7 23.7 86.8l6.3-29.6L7.6 36.9l30-3.3Z" fill="#F2C531" stroke="#C99B12" stroke-width="3" stroke-linejoin="round"/>',
+    heart: '<path d="M50 88C14 62 6 40 18 24c10-13 28-11 32 4 4-15 22-17 32-4 12 16 4 38-32 64Z" fill="#E0356B"/>',
+    moon: '<path d="M64 10a40 40 0 1 0 26 66A34 34 0 0 1 64 10Z" fill="#6A5ACD"/>',
+    sun: '<g stroke="#F08C2E" stroke-width="7" stroke-linecap="round"><path d="M50 6v12M50 82v12M6 50h12M82 50h12M19 19l8 8M73 73l8 8M81 19l-8 8M27 73l-8 8"/></g><circle cx="50" cy="50" r="22" fill="#F5B731"/>',
+    drop: '<path d="M50 8C36 32 22 46 22 62a28 28 0 0 0 56 0C78 46 64 32 50 8Z" fill="#2BA3D9"/>',
+    plus: '<path d="M38 10h24v28h28v24H62v28H38V62H10V38h28Z" fill="#20A39E"/>',
+    ring: '<circle cx="50" cy="50" r="32" fill="none" stroke="#8E4FC9" stroke-width="14"/>',
+    hexagon: '<path d="M50 6l38 22v44L50 94 12 72V28Z" fill="#8A5A3B"/>',
+    arrow: '<path d="M10 40h44V18l36 32-36 32V60H10Z" fill="#1E3F9C"/>',
+    bolt: '<path d="M58 4L18 56h26l-8 40 40-54H50Z" fill="#F2C531" stroke="#C99B12" stroke-width="3" stroke-linejoin="round"/>',
+    cloud: '<path d="M28 76a18 18 0 0 1-2-36 24 24 0 0 1 46-6 20 20 0 0 1 2 42Z" fill="#8FA7BF"/>',
+    spiral: '<path d="M50 50a4 4 0 0 1 8 0a10 10 0 0 1-20 0a16 16 0 0 1 32 0a22 22 0 0 1-44 0a28 28 0 0 1 56 0a34 34 0 0 1-68 0" fill="none" stroke="#D9542B" stroke-width="6" stroke-linecap="round"/>',
+    wave: '<path d="M6 40c11-12 22-12 33 0s22 12 33 0 17-8 22-4M6 66c11-12 22-12 33 0s22 12 33 0 17-8 22-4" fill="none" stroke="#2F6FD6" stroke-width="9" stroke-linecap="round"/>',
+    flower: '<g fill="#F06CB4"><circle cx="50" cy="26" r="16"/><circle cx="73" cy="44" r="16"/><circle cx="64" cy="71" r="16"/><circle cx="36" cy="71" r="16"/><circle cx="27" cy="44" r="16"/></g><circle cx="50" cy="51" r="12" fill="#F2C531"/>'
+  };
+  function faceHTML(theme, f) {
+    const item = THEMES[theme][f];
+    if (theme === "symbols") return `<svg viewBox="0 0 100 100" aria-hidden="true">${SYM[item]}</svg>`;
+    return `<span class="emo" aria-hidden="true">${item}</span>`;
+  }
+  const faceName = (theme, f) => (theme === "symbols" ? t("symbolNames")[THEMES[theme][f]] : THEMES[theme][f]);
+  function gridShape(n, narrow) {
+    if (n === 12) return narrow ? [3, 4] : [4, 3];
+    if (n === 16) return [4, 4];
+    if (n === 24) return narrow ? [4, 6] : [6, 4];
+    return [6, 6];
+  }
+  let builtFor = "";
+  function renderBoard(v) {
+    const n = v ? v.faces.length : S.size, theme = v ? v.theme : S.theme;
+    const narrow = window.matchMedia("(max-width: 600px)").matches;
+    const [cols] = gridShape(n, narrow);
+    const key = `${n}|${theme}|${cols}|${v ? v.start + ":" + (S.mode === "online" && NET.g ? NET.g.round : "") : ""}|${S.mode}`;
+    if (key !== builtFor) {
+      builtFor = key;
+      boardEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      boardEl.style.setProperty("--bw", `${cols * 118}px`);
+      let h = "";
+      for (let i = 0; i < n; i++) h += `<button type="button" class="card still" data-i="${i}"><span class="in"><span class="back"></span><span class="face"></span></span></button>`;
+      boardEl.innerHTML = h;
+      // freshly dealt cards appear in place without flipping; animation resumes on the next frame
+      requestAnimationFrame(() => requestAnimationFrame(() => boardEl.querySelectorAll(".card.still").forEach(c => c.classList.remove("still"))));
+    }
+    boardEl.style.setProperty("--tb", BACKS[theme]);
+    const cw = boardEl.querySelector(".card") ? boardEl.querySelector(".card").getBoundingClientRect().width : 90;
+    boardEl.style.setProperty("--cw", `${cw || 90}px`);
+    const act = canAct();
+    boardEl.querySelectorAll(".card").forEach(c => {
+      const i = +c.dataset.i, f = v ? v.faces[i] : null, up = f != null;
+      const faceEl = c.querySelector(".face");
+      if (up && faceEl.dataset.f !== String(f)) { faceEl.innerHTML = faceHTML(theme, f); faceEl.dataset.f = String(f); }
+      c.classList.toggle("up", up);
+      c.classList.toggle("matched", !!(v && v.matched[i]));
+      c.classList.toggle("fade", !!(v && v.matched[i] && !(popPair && popPair.includes(i))));
+      c.classList.toggle("pop", !!(popPair && popPair.includes(i)));
+      if (v && v.matched[i]) c.style.setProperty("--oc", S.mode === "solo" ? "#2E9E5B" : PCOL[v.owner[i]]);
+      c.disabled = !act || up;
+      c.setAttribute("aria-label", !up ? t("cardHidden", i + 1) : v.matched[i] ? t("cardMatched", i + 1, faceName(theme, f)) : t("cardShown", i + 1, faceName(theme, f)));
+    });
+  }
+  function renderPlayers(v) {
+    const el = $("#players");
+    if (!v || S.mode === "solo") {
+      el.innerHTML = "";
+      const all = v ? v.faces.length / 2 : S.size / 2;
+      $("#stats").innerHTML = t("soloStats", v ? v.scores[0] : 0, all, v ? v.moves : 0, fmtTime(elapsed));
+      return;
+    }
+    $("#stats").innerHTML = "";
+    el.innerHTML = v.scores.map((s, i) => `<span class="pl${!v.over && v.cur === i ? " cur" : ""}" style="--pc:${PCOL[i]}"><span class="chip" style="background:${PCOL[i]}"></span>${esc(playerName(i))} <b>${s}</b></span>`).join("");
+  }
+
+  // ---------- turning cards ----------
+  function clickCard(i) {
+    if (!canAct()) return;
+    if (S.mode === "online") { onlineFlip(i); return; }
+    localFlip(i);
+  }
+  function localFlip(i) {
+    const g = L;
+    if (S.mode === "solo" && !clock && !g.over) { t0 = Date.now() - elapsed * 1000; clock = setInterval(() => { elapsed = Math.floor((Date.now() - t0) / 1000); renderPlayers(view()); }, 1000); }
+    const r = flip(g, i);
+    if (!r) return;
+    g.seq++;
+    if (S.mode === "ai") aiNote(mem, publicView(g), S.level);
+    popPair = r === "match" ? g.lastMatch : null;
+    flash = r === "match" ? "pair" : r === "miss" ? "miss" : "";
+    if (r === "miss") hideTimer = setTimeout(() => { hideTimer = null; endMiss(g); flash = ""; render(); aiStep(); }, 1100);
+    if (g.over) finishLocal();
+    render();
+    if (r !== "miss") aiStep();
+  }
+  function finishLocal() {
+    const v = publicView(L);
+    if (S.mode === "solo") {
+      clearInterval(clock); clock = null; elapsed = Math.floor((Date.now() - t0) / 1000);
+      const b = S.stats.best[v.faces.length];
+      newRecord = !!b && (v.moves < b.m || (v.moves === b.m && elapsed < b.s));
+      if (!b || newRecord) S.stats.best[v.faces.length] = { m: v.moves, s: elapsed };
+    } else if (S.mode === "ai") {
+      const w = leaders(v);
+      if (w.length > 1) S.stats.ai.d++; else if (w[0] === 0) S.stats.ai.you++; else S.stats.ai.comp++;
+    }
+    save();
+  }
+  function newLocal() {
+    clearTimeout(aiTimer); aiTimer = null; clearTimeout(hideTimer); hideTimer = null;
+    clearInterval(clock); clock = null; elapsed = 0; flash = ""; newRecord = false; popPair = null; mem = new Map();
+    if (S.mode === "solo") L = newGame(1, S.size, S.theme, 0, randInt);
+    else if (S.mode === "ai") { L = newGame(2, S.size, S.theme, S.startMe ? 0 : 1, randInt); S.startMe = !S.startMe; save(); }
+    else L = newGame(S.count, S.size, S.theme, 0, randInt);
+    builtFor = "";
+    render(); aiStep();
+  }
+  function aiStep() {
+    if (S.mode !== "ai" || !L || L.over || L.hiding || L.cur !== 1 || aiTimer) return;
+    aiTimer = setTimeout(() => {
+      aiTimer = null;
+      if (S.mode !== "ai" || L.over || L.hiding || L.cur !== 1) return;
+      const i = aiChoose(mem, publicView(L), randInt);
+      const g = L, r = flip(g, i);
+      g.seq++;
+      aiNote(mem, publicView(g), S.level);
+      popPair = r === "match" ? g.lastMatch : null;
+      flash = r === "match" ? "aipair" : r === "miss" ? "miss" : "";
+      if (r === "miss") hideTimer = setTimeout(() => { hideTimer = null; endMiss(g); flash = ""; render(); aiStep(); }, 1300);
+      if (g.over) finishLocal();
+      render();
+      if (r !== "miss") aiStep();
+    }, 750);
+    renderUI();
+  }
+
+  // ---------- online play ----------
+  const peerLib = () => typeof window.Peer === "function";
+  function scheduleRetry(fn, ms) { clearTimeout(NET.retry); NET.retry = setTimeout(fn, ms); }
+  function destroyPeer(delay) { const p = NET.peer; NET.peer = null; if (p) setTimeout(() => { try { p.destroy(); } catch (e) {} }, delay || 0); }
+  function netError(err, retryFn) {
+    if (err && err.type === "browser-incompatible") { setNote(onNote, "badBrowser"); return; }
+    setNote(onNote, "noService"); scheduleRetry(retryFn, 5000);
+  }
+  const inviteLink = () => `${baseUrl()}#join-${NET.code}`;
+  function resetNet() {
+    clearTimeout(NET.retry);
+    Object.assign(NET, { role: null, code: null, conn: null, pendingConn: null, connected: false, ready: false, lastSeen: 0,
+                         boundToken: null, everJoined: false, full: false, pending: false, g: null, oppName: "" });
+  }
+  function openHostPeer() {
+    if (NET.role !== "host") return;
+    destroyPeer(); setNote(onNote, "connecting");
+    const peer = new Peer(PEER_PREFIX + NET.code, { debug: 0 });
+    NET.peer = peer;
+    peer.on("open", () => { if (NET.peer !== peer) return; NET.ready = true; setNote(onNote, ""); renderUI(); });
+    peer.on("connection", conn => { if (NET.peer === peer) hostAccept(conn); });
+    peer.on("disconnected", () => {
+      if (NET.peer !== peer || peer.destroyed) return;
+      NET.ready = false; renderUI();
+      scheduleRetry(() => { if (!peer.destroyed) { try { peer.reconnect(); } catch (e) { openHostPeer(); } } }, 3000);
+    });
+    peer.on("error", err => {
+      if (NET.peer !== peer) return;
+      NET.ready = false;
+      if (err.type === "unavailable-id") { setNote(onNote, "reopening"); scheduleRetry(openHostPeer, 5000); }
+      else if (err.type !== "peer-unavailable") netError(err, openHostPeer);
+      renderUI();
+    });
+  }
+  function openGuestPeer() {
+    if (NET.role !== "guest") return;
+    destroyPeer(); setNote(onNote, "connecting");
+    const peer = new Peer({ debug: 0 });
+    NET.peer = peer;
+    peer.on("open", () => { if (NET.peer !== peer) return; NET.ready = true; connectToHost(); });
+    peer.on("disconnected", () => {
+      if (NET.peer !== peer || peer.destroyed) return;
+      NET.ready = false;
+      scheduleRetry(() => { if (!peer.destroyed) { try { peer.reconnect(); } catch (e) { openGuestPeer(); } } }, 3000);
+    });
+    peer.on("error", err => {
+      if (NET.peer !== peer) return;
+      if (err.type === "peer-unavailable") { if (!NET.connected) { setNote(onNote, "waitHost"); scheduleRetry(connectToHost, 4000); } }
+      else netError(err, openGuestPeer);
+      renderUI();
+    });
+  }
+  function connectToHost() {
+    const peer = NET.peer;
+    if (NET.role !== "guest" || NET.full || NET.connected) return;
+    if (!peer || peer.destroyed) { openGuestPeer(); return; }
+    if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} scheduleRetry(connectToHost, 3000); return; }
+    if (NET.pendingConn) { try { NET.pendingConn.close(); } catch (e) {} }
+    const conn = peer.connect(PEER_PREFIX + NET.code, { reliable: true });
+    NET.pendingConn = conn;
+    const giveUp = setTimeout(() => {
+      if (NET.pendingConn === conn && !NET.connected) { NET.pendingConn = null; try { conn.close(); } catch (e) {} scheduleRetry(connectToHost, 2000); }
+    }, 12000);
+    conn.on("open", () => {
+      clearTimeout(giveUp);
+      if (NET.pendingConn !== conn) { try { conn.close(); } catch (e) {} return; }
+      NET.pendingConn = null; NET.conn = conn; NET.connected = true; NET.lastSeen = Date.now();
+      setNote(onNote, "");
+      try { conn.send({ t: "hello", token: myToken(), name: myName() }); } catch (e) {}
+      renderUI();
+    });
+    conn.on("data", msg => { if (conn !== NET.conn || !msg || typeof msg !== "object") return; NET.lastSeen = Date.now(); guestData(msg); });
+    const lost = () => { clearTimeout(giveUp); if (conn === NET.conn) guestLost(); };
+    conn.on("close", lost); conn.on("error", lost);
+  }
+  function guestLost() {
+    NET.conn = null; NET.connected = false; NET.pending = false;
+    render();
+    if (NET.role === "guest" && !NET.full) { setNote(onNote, "lost"); scheduleRetry(connectToHost, 2000); }
+  }
+  setInterval(() => {
+    if (!NET.conn || !NET.connected) return;
+    try { NET.conn.send({ t: "ping" }); } catch (e) {}
+    if (Date.now() - NET.lastSeen > 15000) {
+      const c = NET.conn;
+      if (NET.role === "host") { NET.conn = null; NET.connected = false; render(); } else guestLost();
+      try { c.close(); } catch (e) {}
+    }
+  }, 4000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    if (NET.role === "guest" && !NET.connected && !NET.full) { clearTimeout(NET.retry); connectToHost(); }
+    if (NET.role === "host") {
+      if (!NET.peer || NET.peer.destroyed) openHostPeer();
+      else if (NET.peer.disconnected) { try { NET.peer.reconnect(); } catch (e) {} }
+    }
+  });
+  async function shareOrCopy(text, url, input) {
+    if (navigator.share) {
+      try { await navigator.share({ title: t("title"), text, url }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); setNote(onNote, "copied"); }
+    catch (e) { input.focus(); input.select(); setNote(onNote, "copyBlocked"); }
+  }
+
+
+  // The host holds the deck (H); everyone, the host included, only ever sees the public view (V).
+  let H = null;
+  function saveHost() { if (NET.role === "host") lsSet(K.host, JSON.stringify({ code: NET.code, H, token: NET.boundToken, oppName: NET.oppName })); }
+  function derive() { NET.g = { round: H.round, score: H.score, V: publicView(H.G) }; }
+  function validH(h) {
+    if (!h || !h.G || !THEMES[h.G.theme] || !Array.isArray(h.G.deck) || !SIZES.includes(h.G.deck.length)) return null;
+    return h;
+  }
+  function validV(v) {
+    if (!v || typeof v !== "object" || !THEMES[v.theme] || !Array.isArray(v.faces) || !SIZES.includes(v.faces.length)) return null;
+    const n = v.faces.length, max = THEMES[v.theme].length;
+    const okF = f => f === null || (Number.isInteger(f) && f >= 0 && f < max);
+    if (!v.faces.every(okF)) return null;
+    const arr = (a, f, d) => (Array.isArray(a) && a.length === n ? a.map(f) : new Array(n).fill(d));
+    const scores = Array.isArray(v.scores) && v.scores.length === 2 ? v.scores.map(x => Math.max(0, x | 0)) : [0, 0];
+    return { faces: v.faces.slice(), theme: v.theme, n: 2, matched: arr(v.matched, x => !!x, false), owner: arr(v.owner, x => (x === 0 || x === 1 ? x : -1), -1),
+             up: Array.isArray(v.up) ? v.up.filter(i => Number.isInteger(i) && i >= 0 && i < n).slice(0, 2) : [], cur: v.cur === 1 ? 1 : 0, start: v.start === 1 ? 1 : 0,
+             scores, moves: Math.max(0, v.moves | 0), hiding: !!v.hiding, over: !!v.over, seq: Math.max(0, v.seq | 0),
+             lastMatch: Array.isArray(v.lastMatch) && v.lastMatch.length === 2 && v.lastMatch.every(i => Number.isInteger(i) && i >= 0 && i < n) ? v.lastMatch.slice() : null };
+  }
+  function leaveOnline(forget) {
+    let delay = 0;
+    if (forget && NET.conn && NET.connected) { try { NET.conn.send({ t: "bye" }); delay = 500; } catch (e) {} }
+    clearTimeout(hideTimer); hideTimer = null;
+    destroyPeer(delay); resetNet(); H = null;
+    if (forget) { lsDel(K.host); lsDel(K.join); setHash(""); }
+    builtFor = "";
+    if (S.mode === "online") render();
+  }
+  function hostStart(saved) {
+    if (!peerLib()) { setNote(onNote, "noLib"); return; }
+    if (!IS_WEB) { setNote(onNote, "notWeb"); return; }
+    leaveOnline(false);
+    NET.role = "host";
+    if (saved && validH(saved.H)) {
+      NET.code = saved.code; H = saved.H; NET.boundToken = saved.token || null;
+      NET.oppName = cleanName(saved.oppName); NET.everJoined = !!saved.token;
+      if (H.G.hiding) endMiss(H.G);
+    } else {
+      NET.code = randomCode(6);
+      H = { round: 1, score: { host: 0, guest: 0, d: 0 }, G: newGame(2, S.size, S.theme, 0, randInt) };
+    }
+    derive();
+    lsDel(K.join);
+    saveHost(); render(); openHostPeer();
+  }
+  function hostAccept(conn) {
+    conn.on("data", msg => {
+      if (!msg || typeof msg !== "object") return;
+      if (msg.t === "hello") {
+        const tok = typeof msg.token === "string" ? msg.token.slice(0, 40) : "";
+        if (NET.boundToken && tok !== NET.boundToken && NET.conn && NET.connected) {
+          try { conn.send({ t: "full" }); } catch (e) {}
+          setTimeout(() => { try { conn.close(); } catch (e) {} }, 800);
+          return;
+        }
+        if (NET.conn && NET.conn !== conn) { const old = NET.conn; NET.conn = null; try { old.close(); } catch (e) {} }
+        NET.conn = conn; NET.connected = true; NET.lastSeen = Date.now();
+        NET.boundToken = tok; NET.everJoined = true; NET.oppName = cleanName(msg.name);
+        saveHost(); sendState(); setNote(onNote, ""); render();
+        return;
+      }
+      if (conn !== NET.conn) return;
+      NET.lastSeen = Date.now();
+      if (msg.t === "flip") {
+        if (H.G.cur !== 1 || msg.seq !== H.G.seq || !Number.isInteger(msg.i)) { sendState(); return; }
+        hostFlip(msg.i);
+      } else if (msg.t === "again") hostAgain();
+      else if (msg.t === "name") { NET.oppName = cleanName(msg.name); saveHost(); renderUI(); }
+    });
+    conn.on("open", () => { if (conn === NET.conn) sendState(); });
+    const lost = () => { if (conn === NET.conn) { NET.conn = null; NET.connected = false; render(); } };
+    conn.on("close", lost); conn.on("error", lost);
+  }
+  function hostFlip(i) {
+    const G = H.G, r = flip(G, i);
+    if (!r) { sendState(); return; }
+    G.seq++;
+    popPair = r === "match" ? G.lastMatch : null;
+    if (r === "miss") hideTimer = setTimeout(() => { hideTimer = null; endMiss(G); G.seq++; derive(); saveHost(); sendState(); render(); }, 1200);
+    if (G.over) { const w = leaders(publicView(G)); if (w.length > 1) H.score.d++; else if (w[0] === 0) H.score.host++; else H.score.guest++; }
+    derive(); saveHost(); sendState(); render();
+  }
+  function hostAgain() {
+    if (!H || !H.G.over) return;
+    H.round++;
+    H.G = newGame(2, S.size, S.theme, H.G.start === 0 ? 1 : 0, randInt);
+    popPair = null; derive(); saveHost(); sendState(); render();
+  }
+  function sendState() {
+    if (!NET.conn || !NET.connected || !NET.g) return;
+    try { NET.conn.send({ t: "state", g: NET.g, name: myName() }); } catch (e) {}
+  }
+  function guestStart(code) {
+    if (!peerLib()) { setNote(onNote, "noLib"); return; }
+    leaveOnline(false);
+    NET.role = "guest"; NET.code = code;
+    lsSet(K.join, code); setHash("join-" + code);
+    render(); openGuestPeer();
+  }
+  function guestData(msg) {
+    if (msg.t === "state") {
+      const x = msg.g, V = x && validV(x.V);
+      if (!V) return;
+      const before = NET.g && NET.g.V;
+      popPair = before && V.lastMatch && String(V.lastMatch) !== String(before.lastMatch) ? V.lastMatch : null;
+      const sc = x.score && typeof x.score === "object" ? x.score : {};
+      NET.g = { round: Number.isInteger(x.round) ? x.round : 1, score: { host: +sc.host || 0, guest: +sc.guest || 0, d: +sc.d || 0 }, V };
+      NET.oppName = cleanName(msg.name); NET.pending = false;
+      if (["connecting", "waitHost", "lost"].includes(noteKey(onNote))) setNote(onNote, "");
+      render();
+    } else if (msg.t === "full") { NET.full = true; setNote(onNote, "fullNote"); renderUI(); }
+    else if (msg.t === "bye") { leaveOnline(true); setNote(onNote, "bye"); renderUI(); }
+  }
+  function onlineFlip(i) {
+    if (NET.role === "host") { hostFlip(i); return; }
+    NET.pending = true;
+    try { NET.conn.send({ t: "flip", i, seq: NET.g.V.seq }); } catch (e) { NET.pending = false; }
+    render();
+    setTimeout(() => { if (NET.pending) { NET.pending = false; render(); } }, 8000);
+  }
+  function nextRound() {
+    if (S.mode !== "online") { newLocal(); return; }
+    if (NET.role === "host") hostAgain();
+    else if (NET.conn) { try { NET.conn.send({ t: "again" }); } catch (e) {} }
+  }
+
+  // ---------- modes ----------
+  function enterOnline() {
+    render();
+    let saved = null;
+    try { saved = JSON.parse(lsGet(K.host) || "null"); } catch (e) {}
+    const joined = lsGet(K.join);
+    if (saved && typeof saved.code === "string" && /^[a-z2-9]{6}$/.test(saved.code)) hostStart(saved);
+    else if (joined && /^[a-z2-9]{6}$/.test(joined)) guestStart(joined);
+  }
+  function setMode(m) {
+    if (S.mode === m) return;
+    clearTimeout(aiTimer); aiTimer = null; clearTimeout(hideTimer); hideTimer = null; clearInterval(clock); clock = null;
+    if (S.mode === "online") leaveOnline(false);
+    S.mode = m; save(); setNote(onNote, ""); builtFor = "";
+    if (m === "online") enterOnline(); else newLocal();
+  }
+
+  // ---------- status and panels ----------
+  function oppLabel(capital) { return NET.oppName || t(capital ? "oppCap" : "opp"); }
+  function statusText() {
+    const v = view();
+    if (S.mode === "online") {
+      if (!NET.role) return t("onNone");
+      if (NET.role === "host" && !NET.everJoined) return t("sendInvite");
+      if (!NET.g) return NET.full ? t("full") : t("connectingGame");
+    }
+    if (!v) return "";
+    if (v.over) {
+      const w = leaders(v), n = v.scores[w[0]];
+      if (S.mode === "solo") return t("soloOver", v.moves, fmtTime(elapsed), newRecord);
+      if (w.length > 1) return t("tie", n);
+      if (S.mode === "ai") return w[0] === 0 ? t("youWin", n) : t("compWins", n);
+      if (S.mode === "local") return t("pWins", playerName(w[0]), n);
+      return w[0] === myIdx() ? t("youWin", n) : t("oppWins", oppLabel(true), n);
+    }
+    const mine = S.mode === "solo" || S.mode === "local" || (S.mode === "ai" && v.cur === 0) || (S.mode === "online" && v.cur === myIdx());
+    if (S.mode === "online" && !NET.connected) return NET.role === "host" ? t("oppOffline", oppLabel(true)) : t("reconnecting");
+    if (v.hiding) return t("noPair");
+    const pairJust = v.lastMatch && v.up.length === 0 && (flash === "pair" || flash === "aipair" || popPair);
+    if (S.mode === "solo") return v.up.length === 1 ? t("soloGo") : t("soloStart");
+    if (S.mode === "local") {
+      const nm = playerName(v.cur);
+      if (pairJust && flash === "pair") return t("pPair", nm);
+      return v.up.length === 1 ? t("pSecond", nm) : t("pTurn", nm);
+    }
+    if (!mine) {
+      if (S.mode === "ai") return flash === "aipair" ? t("aiPair") : t("aiTurn");
+      return t("theirTurn", oppLabel(true));
+    }
+    if (NET.pending) return t("sending");
+    if (pairJust && v.scores[v.cur] > 0 && (flash === "pair" || popPair)) return t("pair");
+    return v.up.length === 1 ? t("yourSecond") : t("yourTurn");
+  }
+  function renderUI() {
+    const mode = S.mode, local = mode !== "online", v = view();
+    statusEl.textContent = statusText();
+    let intro = "";
+    if (mode === "solo") { const b = S.stats.best[v ? v.faces.length : S.size]; if (b) intro = t("bestLine", b.m, fmtTime(b.s)); }
+    else if (mode === "ai") intro = t("aiStats", S.stats.ai.you, S.stats.ai.comp, S.stats.ai.d);
+    else if (mode === "online" && NET.g && (NET.role === "guest" || NET.everJoined)) {
+      const host = NET.role === "host", sc = NET.g.score;
+      intro = t("onlineStats", host ? sc.host : sc.guest, host ? sc.guest : sc.host, NET.oppName || t("them"), sc.d);
+    }
+    $("#introStats").textContent = intro;
+
+    $("#onlinePanel").hidden = mode !== "online";
+    const inGame = !!NET.role;
+    $("#lobby").hidden = inGame;
+    $("#ingame").hidden = !inGame;
+    $("#inviteBox").hidden = NET.role !== "host";
+    if (NET.role === "host") $("#inviteLink").value = inviteLink();
+    $("#leaveBtn").textContent = NET.role === "host" ? t("endGame") : t("leaveGame");
+    const line = $("#connLine");
+    if (inGame && (NET.everJoined || NET.role === "guest")) {
+      line.innerHTML = `<span class="dot${NET.connected ? " on" : ""}"></span>`;
+      line.append(NET.connected ? t("connectedTo", NET.oppName || t("opp")) : t("notConnected"));
+      line.hidden = false;
+    } else line.hidden = true;
+
+    $("#againBtn").hidden = !(v && v.over && (local || (NET.connected && NET.g)));
+    $("#countSet").hidden = mode !== "local";
+    $("#levelSet").hidden = mode !== "ai";
+    $("#newBtn").hidden = !local;
+    $("#resetBtn").hidden = !(mode === "solo" || mode === "ai");
+    $("#settingsNote").textContent = t({ solo: "noteSolo", ai: "noteAi", local: "noteLocal", online: "noteOnline" }[mode]);
+    document.querySelector(`input[name=mode][value="${mode}"]`).checked = true;
+    document.querySelector(`input[name=theme][value="${S.theme}"]`).checked = true;
+    document.querySelector(`input[name=size][value="${S.size}"]`).checked = true;
+    document.querySelector(`input[name=count][value="${S.count}"]`).checked = true;
+    document.querySelector(`input[name=level][value="${S.level}"]`).checked = true;
+  }
+  function render() { const v = view(); renderBoard(v); renderPlayers(v); renderUI(); }
+
+  // ---------- events ----------
+  boardEl.addEventListener("click", e => { const c = e.target.closest(".card"); if (c && !c.disabled) clickCard(+c.dataset.i); });
+  $("#againBtn").addEventListener("click", nextRound);
+  window.addEventListener("resize", () => render());
+  document.querySelectorAll("input[name=mode]").forEach(i => i.addEventListener("change", () => setMode(i.value)));
+  document.querySelectorAll("input[name=theme]").forEach(i => i.addEventListener("change", () => { S.theme = i.value; save(); if (S.mode !== "online") newLocal(); else renderUI(); }));
+  document.querySelectorAll("input[name=size]").forEach(i => i.addEventListener("change", () => { S.size = +i.value; save(); if (S.mode !== "online") newLocal(); else renderUI(); }));
+  document.querySelectorAll("input[name=count]").forEach(i => i.addEventListener("change", () => { S.count = +i.value; save(); if (S.mode === "local") newLocal(); }));
+  document.querySelectorAll("input[name=level]").forEach(i => i.addEventListener("change", () => { S.level = i.value; save(); renderUI(); }));
+  $("#newBtn").addEventListener("click", newLocal);
+  $("#resetBtn").addEventListener("click", () => {
+    if (S.mode === "solo") S.stats.best = {}; else S.stats.ai = { you: 0, comp: 0, d: 0 };
+    save(); renderUI();
+  });
+  $("#inviteBtn").addEventListener("click", () => hostStart(null));
+  $("#shareBtn").addEventListener("click", () => shareOrCopy(t("shareInvite"), inviteLink(), $("#inviteLink")));
+  $("#leaveBtn").addEventListener("click", () => { leaveOnline(true); setNote(onNote, ""); renderUI(); });
+  let nameTimer = null;
+  $("#myName").addEventListener("input", () => {
+    clearTimeout(nameTimer);
+    nameTimer = setTimeout(() => {
+      lsSet(K.name, myName());
+      if (NET.role === "host") sendState();
+      else if (NET.conn && NET.connected) { try { NET.conn.send({ t: "name", name: myName() }); } catch (e) {} }
+    }, 600);
+  });
+
+  // ---------- language ----------
+  function detectLang() {
+    const saved = lsGet(K.lang);
+    if (saved === "en" || saved === "hu") return saved;
+    const first = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+    return /^hu\b/i.test(first) ? "hu" : "en";
+  }
+  function applyLang() {
+    document.documentElement.lang = LANG;
+    document.title = t("title");
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+    document.querySelectorAll(".lang-btn[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === LANG)));
+    if (onNote._note) onNote.textContent = onNote._note.key ? t(onNote._note.key, ...onNote._note.args) : "";
+    render();
+  }
+  document.querySelectorAll(".lang-btn[data-lang]").forEach(b => b.addEventListener("click", () => { LANG = b.dataset.lang; lsSet(K.lang, LANG); applyLang(); }));
+
+  // ---------- start ----------
+  function handleHash() {
+    const m = /^#join-([a-z2-9]{6})$/i.exec(location.hash || "");
+    if (!m) return false;
+    const code = m[1].toLowerCase();
+    if (NET.role === "guest" && NET.code === code) return true;
+    if (S.mode !== "online") { clearTimeout(aiTimer); aiTimer = null; S.mode = "online"; save(); }
+    let saved = null;
+    try { saved = JSON.parse(lsGet(K.host) || "null"); } catch (e) {}
+    if (saved && saved.code === code) { setHash(""); if (!(NET.role === "host" && NET.code === code)) hostStart(saved); else render(); }
+    else guestStart(code);
+    return true;
+  }
+  window.addEventListener("hashchange", handleHash);
+
+  load();
+  LANG = detectLang();
+  if (!handleHash()) { if (S.mode === "online") enterOnline(); else newLocal(); }
+  applyLang();
+})();
+</script>
+<script>
+  // Appearance: follow the device (auto), or always light or dark. Shared by all the games on this site.
+  (function () {
+    const root = document.documentElement;
+    function current() { const v = root.getAttribute("data-theme"); return v === "light" || v === "dark" ? v : "auto"; }
+    function mark() { document.querySelectorAll(".theme-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === current()))); }
+    document.querySelectorAll(".theme-btn").forEach(b => b.addEventListener("click", () => {
+      const v = b.dataset.themeChoice;
+      if (v === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", v);
+      try { if (v === "auto") localStorage.removeItem("amoba-theme"); else localStorage.setItem("amoba-theme", v); } catch (e) {}
+      mark();
+    }));
+    mark();
+  })();
+</script>
+</body>
+</html>
